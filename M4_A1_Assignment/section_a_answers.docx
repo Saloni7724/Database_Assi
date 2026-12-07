@@ -1,0 +1,94 @@
+# M4-A1 — Section A: Concept Application
+
+## Question 1: Handling Missing Values and Correcting Data Types
+
+There are 50,000 order records, and 14% of the `delivery_time_mins` values are missing. Dropping all rows with missing delivery times would remove approximately 7,000 records. This would result in losing useful information.
+
+I would prefer imputation instead of dropping all these rows. First, I would check the distribution of delivery times. If the data is skewed, I would fill missing values using the median because it is less affected by extremely high or low values. If the data is approximately normally distributed, I could use the mean.
+
+To correct the `customer_rating` column, I would use:
+
+```python
+df["customer_rating"] = pd.to_numeric(
+    df["customer_rating"],
+    errors="coerce"
+)
+```
+
+This converts string values such as `"4.5"` into numeric values. Invalid values become missing values and can be handled before analysis.
+
+## Question 2: NumPy Boolean Indexing and Surge Days
+
+I would calculate the mean and standard deviation of the daily order counts using `np.mean()` and `np.std()`.
+
+The surge-day threshold is:
+
+```python
+threshold = np.mean(order_counts) + 1.5 * np.std(order_counts)
+```
+
+I would create a Boolean mask:
+
+```python
+surge_mask = order_counts > threshold
+```
+
+A Boolean mask is an array containing `True` and `False` values. `True` identifies days that meet the surge condition.
+
+I can use the same mask on the revenue array:
+
+```python
+surge_revenue = revenue[surge_mask]
+total_surge_revenue = np.sum(surge_revenue)
+```
+
+NumPy performs these operations on entire arrays without requiring a Python loop. This is generally faster and makes the code shorter and easier to understand.
+
+## Question 3: Types of Data Analysis and Seaborn Charts
+
+**(a) Relationship between delivery time and customer rating**
+
+This requires bivariate analysis because it examines two numerical variables: delivery time and customer rating.
+
+A Seaborn scatterplot would be suitable because it displays the relationship between two numerical variables and helps identify patterns or correlations.
+
+**(b) Distribution of average order value across restaurant categories**
+
+This also requires bivariate analysis because it compares a numerical variable (average order value) with a categorical variable (restaurant category).
+
+A Seaborn boxplot would be suitable because it shows the distribution, median, spread and possible outliers of order values across categories.
+
+A simple line plot is less appropriate because these questions are about relationships and distributions rather than changes over an ordered sequence of time or values.
+
+## Question 4: Choosing the Correct SQL JOIN
+
+I would use a LEFT JOIN between the `restaurants` and `orders` tables.
+
+A LEFT JOIN returns every restaurant from the restaurants table, including restaurants that have not received any orders. For restaurants without orders, the order columns will contain NULL values. We can use `COALESCE()` to display zero for their total revenue.
+
+An INNER JOIN would only return restaurants that have matching orders. Restaurants with zero orders would be excluded from the report.
+
+Therefore, LEFT JOIN is the correct choice because the requirement is to include every restaurant.
+
+## Question 5: SQL Window Functions
+
+I would use two SQL window functions:
+
+1. `RANK()` to rank delivery agents within each city based on their completed deliveries.
+2. `LAG()` to retrieve the completed delivery count of the agent ranked directly above the current agent.
+
+I would use `PARTITION BY city` to calculate rankings separately for each city.
+
+Window functions keep the individual agent records while calculating rankings and previous-row values. They make the query easier to understand and maintain than using GROUP BY with a self-join or correlated subquery.
+
+## Question 6: CTE versus Nested Subquery
+
+A CTE (Common Table Expression) is created using the `WITH` clause. It gives a temporary name to an intermediate query result.
+
+For this requirement, I would prefer a CTE because the first step identifies the top five restaurant categories by order count, and the second step retrieves order details for those categories.
+
+A CTE improves readability because the two steps are clearly separated. It also makes the intermediate result easier to inspect and debug. The same CTE can be referenced more than once within a query.
+
+A nested subquery can be preferable for a simple, one-time calculation where the intermediate result does not need to be reused. It may keep a short query compact.
+
+For this two-step reporting requirement, I would choose a CTE because it is easier to read, understand and maintain.
