@@ -72,7 +72,7 @@ visits = []
 
 for visit_id in range(1, 20001):
 
-    # Only members 1 to 260 can visit.
+
     member_id = random.randint(1, 260)
 
     visit_date = start_date + timedelta(
