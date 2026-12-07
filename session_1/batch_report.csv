@@ -1,0 +1,6 @@
+batch_id,subject,student_count,avg_marks,total_fee_inr
+1,Math,4,47.6,62011
+2,Science,6,45.1,83058
+3,English,10,47.1,116280
+4,Computer,10,47.7,138656
+5,Statistics,7,53.0,114392
